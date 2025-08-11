@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>محادثة ترحيبية</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    #chat {
+      border: 1px solid #ccc;
+      padding: 15px;
+      min-height: 200px;
+      margin-bottom: 15px;
+      background: #f9f9f9;
+    }
+    .message {
+      margin: 10px 0;
+    }
+    .bot {
+      color: blue;
+    }
+    .user {
+      color: green;
+      text-align: right;
+    }
+    input[type="text"], button {
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="chat">
+    <div class="message bot">ما هو اسمك؟</div>
+  </div>
+
+  <input type="text" id="userInput" placeholder="اكتب جوابك هنا" />
+  <button onclick="processInput()">إرسال</button>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const userInput = document.getElementById('userInput');
+    let step = 1;
+    let userName = '';
+    let userAge = '';
+
+    function addMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + sender;
+      msgDiv.textContent = text;
+      chat.appendChild(msgDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function processInput() {
+      const input = userInput.value.trim();
+      if (!input) return;
+      addMessage(input, 'user');
+      userInput.value = '';
+
+      if (step === 1) {
+        userName = input;
+        addMessage('كم عمرك؟', 'bot');
+        step++;
+      } else if (step === 2) {
+        userAge = input;
+        addMessage(`مرحبًا ${userName}!`, 'bot');
+        addMessage(`شكراً لإجابتك.`, 'bot');
+        step++;
+        // بعد الترحيب، نعرض زر لطلب الموقع الجغرافي
+        showLocationButton();
+      }
+    }
+
+    function showLocationButton() {
+      const btn = document.createElement('button');
+      btn.textContent = 'شارك موقعي الجغرافي';
+      btn.onclick = requestLocation;
+      chat.appendChild(btn);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function requestLocation() {
+      if (!navigator.geolocation) {
+        alert('عذرًا، متصفحك لا يدعم خاصية الموقع الجغرافي.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const { latitude, longitude } = position.coords;
+          addMessage(`موقعك الحالي هو: خط العرض ${latitude.toFixed(4)}, خط الطول ${longitude.toFixed(4)}`, 'bot');
+        },
+        error => {
+          alert('لم يتم الحصول على موقعك. الرجاء السماح للمتصفح بالوصول للموقع.');
+        }
+      );
+    }
+  </script>
+
+</body>
+</html>
